@@ -73,18 +73,19 @@ class Inline:
 
         text = re.sub(r"(?<!\\)(`+)(.+?)(?<!`)\1(?!`)", code, text, flags=re.S)
 
-        # 2. 转义字符
-        text = re.sub(r"\\([\\`*_{}\[\]()#+\-.!|$~<>])",
-                      lambda m: self._hold(html.escape(m.group(1))), text)
-
-        # 3. 公式（保留定界符，交给 KaTeX auto-render）
+        # 2. 公式（必须在转义字符处理前保护，否则 LaTeX 矩阵换行 \\ 和范数 \| 会被吞掉）
         def math(m: re.Match) -> str:
             self.has_math = True
             return self._hold(html.escape(m.group(0)))
 
         text = re.sub(r"\$\$(.+?)\$\$", math, text, flags=re.S)
+        text = re.sub(r"\\\[(.+?)\\\]", math, text, flags=re.S)
         text = re.sub(r"\\\((.+?)\\\)", math, text, flags=re.S)
-        text = re.sub(r"(?<![\w$])\$(?=[^\s$])([^$\n]+?)(?<=[^\s$])\$(?![\w$])", math, text)
+        text = re.sub(r"(?<![\w$\\])\$(?=[^\s$])([^$\n]+?)(?<=[^\s$\\])\$(?![\w$])", math, text)
+
+        # 3. 转义字符
+        text = re.sub(r"\\([\\`*_{}\[\]()#+\-.!|$~<>])",
+                      lambda m: self._hold(html.escape(m.group(1))), text)
 
         # 4. HTML 转义（保留 <br>）
         text = html.escape(text, quote=False)
@@ -418,7 +419,7 @@ body { font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto 
   flex-direction: column; justify-content: center;
   background: linear-gradient(160deg, #0f3b73 0%, #1a5fb4 55%, #3d8bd9 100%); color: #fff; }
 .cover .tag { font-size: 11pt; letter-spacing: 4px; opacity: .85; margin-bottom: 14mm; }
-.cover h1.cover-title { font-size: 30pt; line-height: 1.35; margin: 0 0 8mm; border: none; color: #fff; }
+.cover h1.cover-title { font-size: 30pt; line-height: 1.35; margin: 0 0 8mm; border: none; color: #fff; text-wrap: balance; }
 .cover .subtitle { font-size: 13pt; opacity: .92; margin-bottom: 30mm; }
 .cover .meta { font-size: 10pt; opacity: .8; border-top: 1px solid rgba(255,255,255,.4); padding-top: 5mm; }
 .toc { break-after: page; }
@@ -475,7 +476,7 @@ li.task-item { list-style: none; margin-left: -5mm; }
 .task { font-size: 1.05em; color: #1a5fb4; }
 hr { border: none; border-top: 1px solid #d5dbe5; margin: 5mm 0; }
 img { max-width: 100%; }
-.katex-display { margin: 2mm 0; overflow: hidden; }
+.katex-display { margin: 2.5mm 0; font-size: 0.94em; overflow-x: hidden; }
 """
 
 MERMAID_JS = """<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
