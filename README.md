@@ -10,6 +10,7 @@
 - **分阶段技术路线**：每个阶段的目标、时长、实践项目、产出物和验收标准
 - **欠缺部分补充**：针对书本和视频里跳步、过时、缺少直觉的地方，用"一句话本质 → 生活类比 → 最小例子 → 正式公式 → 常见误解 → 后续用途"的结构讲到零基础能懂
 - **AI 交接提示词**：一段完全自包含的提示词，交给任意 AI 模型，都能生成逐周或逐日的详细学习方案
+- **PDF 文档导出**：内置零第三方依赖脚本 `scripts/md2pdf.py`，调用本机 Edge/Chrome/Chromium 无头模式，一键生成带封面、可点击目录、页码、表格/提示框样式的 A4 PDF（联网时自动渲染 Mermaid 流程图与 KaTeX 数学公式）
 
 ## 防编造原则
 
@@ -19,7 +20,9 @@
 
 ```text
 learning-guide/
-├── SKILL.md                          # 主流程（8 步工作流 + 质量自检）
+├── SKILL.md                          # 主流程（8 步工作流 + 质量自检 + PDF 交付）
+├── scripts/
+│   └── md2pdf.py                     # 零依赖 Markdown -> 排版 PDF 导出脚本
 ├── references/
 │   ├── output-template.md            # 攻略输出模板
 │   ├── resource-rules.md             # 资源选择与核验规则 + 常用渠道清单
@@ -48,3 +51,19 @@ git clone https://github.com/eeee1937/learning-guide-skill.git ~/.gemini/config/
 > 用学习攻略指南帮我做一份 **XX 方向**的学习攻略。我目前是 XX 基础，每周能投入 X 小时，目标是 XX。
 
 不使用 Agent 时，也可以直接把 `examples/` 中的交接提示词复制给任意 AI 使用。
+
+## 单独导出 PDF
+
+`scripts/md2pdf.py` 仅依赖 Python 3.8+ 标准库与系统自带的 Chromium 内核浏览器（Windows 自带 Microsoft Edge 即可，无需 `pip install` 任何包）：
+
+```bash
+# 基本用法（默认输出同名 .pdf，含封面、目录、页码）
+python scripts/md2pdf.py 学习攻略指南/3D视觉_学习攻略指南.md
+
+# 指定输出路径、副标题与章节分页
+python scripts/md2pdf.py 攻略.md -o 攻略.pdf --subtitle "双非考研南大智科院路线" --page-break
+
+# 完全离线环境（不请求 Mermaid / KaTeX CDN）
+python scripts/md2pdf.py 攻略.md --offline
+```
+

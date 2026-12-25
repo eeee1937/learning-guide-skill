@@ -9,7 +9,8 @@ description: >-
   (platform + uploader/course name + search keywords), tools and tech stack, a phased
   executable technical route with milestones and projects, beginner-friendly
   supplements that fill gaps in the books and videos, and a self-contained handoff
-  prompt that any AI model can expand into a detailed day-by-day study plan.
+  prompt that any AI model can expand into a detailed day-by-day study plan, plus
+  exporting the guide as a formatted PDF document.
 ---
 
 # 学习攻略指南（Learning Guide）
@@ -79,10 +80,18 @@ description: >-
 - [ ] "欠缺补充"至少覆盖 3 个真实存在的断层，并且零基础能读懂
 - [ ] 交接提示词脱离本对话也能独立使用（没有"如上所述""前面提到"之类的指代）
 - [ ] 标出了已经过时、不建议再看的常见资源（如果存在）
+- [ ] 已运行 `scripts/md2pdf.py` 生成对应的 PDF 文档，并确认文件存在且大小正常
 
-### 第 8 步：交付
+### 第 8 步：交付（Markdown + PDF）
 
-- 完整攻略按 [output-template.md](./references/output-template.md) 的结构写成 Markdown 文件，默认路径：`<当前工作区>/学习攻略指南/<领域名>_学习攻略指南.md`。内容很长时，先用 `write_file` 写前半部分，再用 `Append` 追加剩余部分。
-- 交接提示词同时单独保存为 `<领域名>_AI交接提示词.md`，方便直接复制。
-- 用户要求 PDF 时再进行转换。
-- 聊天回复里只写：文件链接 + 3–5 行要点 + 需要用户决定的问题，不要把全文再复述一遍。
+1. **生成 Markdown 攻略**：按 [output-template.md](./references/output-template.md) 的结构写成 Markdown 文件，默认路径：`<当前工作区>/学习攻略指南/<领域名>_学习攻略指南.md`。内容很长时，先用 `write_file` 写前半部分，再用 `Append` 追加剩余部分。
+2. **单独保存交接提示词**：另存为 `<当前工作区>/学习攻略指南/<领域名>_AI交接提示词.md`，方便直接全选复制。
+3. **导出 PDF 文档**（默认执行，除非用户明确表示不需要 PDF）：
+   调用内置零依赖脚本 [md2pdf.py](./scripts/md2pdf.py) 将攻略 Markdown 转为带封面、可点击目录、页码和中文排版的 PDF：
+   ```bash
+   python "<本skill目录>/scripts/md2pdf.py" "<领域名>_学习攻略指南.md" -o "<领域名>_学习攻略指南.pdf"
+   ```
+   - 沙盒或无网环境下可加 `--offline`（避免等待外部 Mermaid/KaTeX CDN 超时）；若文档含 Mermaid 图或 LaTeX 公式且希望渲染成矢量图与数学公式，可在联网模式下不加 `--offline` 运行。
+   - 可选参数：`--subtitle "自定义副标题"`、`--page-break`（每个大节另起一页）、`--no-cover`、`--no-toc`。
+   - 如果用户单独要求"把已有的某份 Markdown 转成 PDF"，也直接调用该脚本完成。
+4. **简洁回复**：聊天回复里只写生成好的 `.md`、`.pdf`、`_AI交接提示词.md` 文件链接 + 3–5 行核心要点 + 需要用户决定的问题，不要把全文再复述一遍。
